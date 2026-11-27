@@ -66,7 +66,7 @@ export default function Onboarding() {
       ) : (
       <>
       <header className="flex h-14 items-center justify-end">
-        <button type="button" onClick={() => finish(text)} className="label px-2 py-3 hover:text-text">
+        <button type="button" onClick={() => finish(text)} className="label px-2 py-3 text-text">
           Skip
         </button>
       </header>
@@ -89,7 +89,7 @@ export default function Onboarding() {
               transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
             >
               <p className="text-[26px] leading-[1.25] font-semibold tracking-[-0.02em] text-balance">{line}</p>
-              <span className="label mt-auto pt-10 pb-4">Tap to continue</span>
+              <span className="label mt-auto pt-10 pb-4 text-text">Tap to continue</span>
             </motion.button>
           ) : (
             <motion.form

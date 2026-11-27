@@ -99,8 +99,9 @@ export function Segmented<T extends string>({
 
 export function SupportPanel({ className, defaultOpen = false }: { className?: string; defaultOpen?: boolean }) {
   return (
-    <Accordion title="Need more support?" className={className} defaultOpen={defaultOpen}>
-      <p className="text-[15px] leading-relaxed text-text">
+    <Accordion title="Need more support? 💙" className={className} defaultOpen={defaultOpen} centered>
+      <div className="flex flex-col items-center text-center">
+      <p className="text-[15px] leading-relaxed text-text text-balance">
         If you&apos;re in crisis or thinking about harming yourself, please reach out to someone right now.
       </p>
       <a
@@ -111,7 +112,8 @@ export function SupportPanel({ className, defaultOpen = false }: { className?: s
       >
         Find a helpline near you <IconExternal width={16} height={16} />
       </a>
-      <p className="mt-4 text-[13px] leading-relaxed text-dim">{ONBOARDING.disclaimer}</p>
+      <p className="mt-4 text-[13px] leading-relaxed text-dim text-balance">{ONBOARDING.disclaimer}</p>
+      </div>
     </Accordion>
   );
 }

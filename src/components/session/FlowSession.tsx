@@ -6,6 +6,7 @@ import { PillarShape } from "@/components/brand/PillarShape";
 import { IconButton } from "@/components/ui/Button";
 import { MuteToggle } from "@/components/ui/Controls";
 import { IconClose } from "@/components/ui/icons";
+import { stageGlow } from "@/components/ui/Layout";
 import { RingGauge } from "@/components/ui/RingDial";
 import type { FlowExperience } from "@/content/types";
 import { FlowEngine } from "@/engines/flow/FlowEngine";
@@ -181,6 +182,9 @@ export function FlowSession({ exp, duration, onFinish }: Props) {
         role="img"
       />
 
+      {/* stage glow over the scene, so the canvas never sits on flat black */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 mix-blend-screen" style={{ background: stageGlow(exp.pillar) }} />
+
       {/* colour trail + a floating gummy sphere: a quiet presence, no face */}
       <canvas ref={trailRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />
       <motion.div className="pointer-events-none absolute top-0 left-0 -mt-6 -ml-6" style={{ x: fx, y: fy, scale: press }}>
@@ -208,7 +212,7 @@ export function FlowSession({ exp, duration, onFinish }: Props) {
       <AnimatePresence>
         {hint && (
           <motion.p
-            className="label pointer-events-none absolute inset-x-0 bottom-[max(env(safe-area-inset-bottom),28px)] mx-auto max-w-xs px-6 text-center leading-relaxed"
+            className="label pointer-events-none absolute inset-x-0 bottom-[max(env(safe-area-inset-bottom),28px)] mx-auto max-w-xs px-6 text-center leading-relaxed text-text"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}

@@ -87,10 +87,11 @@ export function PillButton({
   ariaLabel,
 }: PillProps) {
   const sizing = size === "lg" ? "h-16 text-[16px]" : "h-12 text-[14px]";
-  const padding = icon ? (size === "lg" ? "pl-7 pr-2" : "pl-5 pr-1.5") : "px-6";
+  // the label is always centred on the button; with an icon orb, equal padding on both sides
+  // keeps it centred while the orb sits at the right edge
+  const padding = icon ? (size === "lg" ? "px-16" : "px-12") : "px-6";
   const classes = cn(
-    "relative inline-flex select-none items-center gap-3 overflow-hidden rounded-full font-semibold tracking-[-0.005em] text-text backdrop-blur-xl transition duration-200 ease-calm active:scale-[0.98] disabled:opacity-40",
-    icon ? "justify-between" : "justify-center",
+    "relative inline-flex select-none items-center justify-center overflow-hidden rounded-full text-center font-semibold tracking-[-0.005em] text-text backdrop-blur-xl transition duration-200 ease-calm active:scale-[0.98] disabled:opacity-40",
     sizing,
     padding,
     className,
@@ -100,9 +101,11 @@ export function PillButton({
     <>
       <span className="relative">{children}</span>
       {icon && (
-        <IconOrb tone={tone} size={size === "lg" ? 48 : 36}>
-          {icon}
-        </IconOrb>
+        <span className={cn("absolute top-1/2 -translate-y-1/2", size === "lg" ? "right-2" : "right-1.5")}>
+          <IconOrb tone={tone} size={size === "lg" ? 48 : 36}>
+            {icon}
+          </IconOrb>
+        </span>
       )}
     </>
   );

@@ -49,9 +49,10 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* the page colour lives on <html> only: a body background would paint over each screen's
+     Stage glow (it sits at z-index -10) */
   body {
     min-height: 100dvh;
-    background: var(--color-ink);
     color: var(--color-text);
     overscroll-behavior: none;
     touch-action: manipulation;
@@ -92,14 +93,14 @@
   color: var(--color-dim);
 }
 
-/* Big thin numerals (Figma "Display / Numeral"): white on top, fading to grey at the bottom */
+/* Big thin numerals (Figma "Display / Numeral"): white on top, fading to light blue #8BDAFF */
 @utility numeral {
   font-family: var(--font-sans);
   font-weight: 300;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 0.9;
-  background: linear-gradient(180deg, #ffffff 30%, rgb(255 255 255 / 0.5) 100%);
+  background: linear-gradient(180deg, #ffffff 30%, #8bdaff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

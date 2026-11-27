@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Companion } from "@/components/companion/Companion";
 import { IconButton, IconOrb } from "@/components/ui/Button";
@@ -128,10 +128,10 @@ export function BreathingSession({ exp, duration, onFinish }: Props) {
   const progress = 1 - display.remaining / duration;
 
   return (
-    <main className="relative flex min-h-dvh flex-col px-5 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),16px)]">
+    <main className="relative flex min-h-dvh flex-col overflow-hidden px-5 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),16px)]">
       <Stage palette={exp.pillar} />
 
-      <header className="flex h-14 items-center justify-between">
+      <header className="relative z-10 flex h-14 items-center justify-between">
         <IconButton label="End session" onClick={exit}>
           <IconClose />
         </IconButton>
@@ -143,7 +143,7 @@ export function BreathingSession({ exp, duration, onFinish }: Props) {
       </header>
 
       <div className="flex flex-1 flex-col items-center justify-center">
-        <BreathRings level={level} palette={exp.pillar} calm={calm}>
+        <BreathRings level={level} palette={exp.pillar} calm={calm} holding={status === "running" && phase?.type === "hold"}>
           <Companion
             state="breathing"
             palette={exp.pillar}
@@ -154,7 +154,7 @@ export function BreathingSession({ exp, duration, onFinish }: Props) {
           />
         </BreathRings>
 
-        <div className="-mt-2 flex h-[76px] flex-col items-center" aria-live="polite">
+        <div className="relative z-10 -mt-2 flex h-[76px] flex-col items-center" aria-live="polite">
           <AnimatePresence mode="wait">
             <motion.p
               key={label}
@@ -175,7 +175,7 @@ export function BreathingSession({ exp, duration, onFinish }: Props) {
         </div>
       </div>
 
-      <footer className="relative flex flex-col items-center">
+      <footer className="relative z-10 flex flex-col items-center">
         <RingGauge progress={progress} tone={exp.pillar} size={176} stroke={15}>
           <span className="numeral -mt-3 text-[46px]" aria-label="Time remaining">
             {clock(display.remaining)}
@@ -197,43 +197,123 @@ export function BreathingSession({ exp, duration, onFinish }: Props) {
   );
 }
 
-/** Concentric rings that expand and contract with the breath (ref4.gif). */
+/**
+ * Concentric aura rings (ref4.gif), exaggerated: on the exhale they push out to the edges of
+ * the screen, on the inhale they gather back around the companion, and on a hold they beat
+ * softly and slowly, like a resting heart. Each ring moves on its own: its own reach, its own spring (so some trail
+ * behind), a slow drift off-centre and a heartbeat that ripples outward ring by ring.
+ * Every ring is a radial fade, so the edges are soft.
+ */
 function BreathRings({
   level,
   palette,
   calm,
+  holding,
   children,
 }: {
   level: MotionValue<number>;
   palette: PaletteId;
   calm: boolean;
+  holding: boolean;
   children: React.ReactNode;
 }) {
   const p = PALETTES[palette];
-  const rings = [
-    { k: 1.0, color: hexA(p.main, 0.05) },
-    { k: 0.91, color: hexA(p.main, 0.08) },
-    { k: 0.82, color: hexA(p.main, 0.12) },
-    { k: 0.73, color: hexA(p.edge, 0.22) },
-    { k: 0.64, color: hexA(p.edge, 0.3) },
-    { k: 0.55, color: hexA(p.core, 0.85) },
-    { k: 0.46, color: p.core },
-  ];
+  const rings = useMemo(() => ringSpecs(p), [p]);
   return (
     <div className="relative grid size-[min(90vw,360px)] place-items-center">
       {rings.map((r, i) => (
-        <Ring key={i} k={r.k} lag={i} color={r.color} level={level} calm={calm} />
+        <Ring key={i} spec={r} index={i} level={level} calm={calm} holding={holding} />
       ))}
       <div className="relative -mt-6">{children}</div>
     </div>
   );
 }
 
-function Ring({ k, lag, color, level, calm }: { k: number; lag: number; color: string; level: MotionValue<number>; calm: boolean }) {
-  const scale = useTransform(level, (l) => {
-    const eased = Math.pow(l, 1 + lag * 0.12);
-    return k * (calm ? 0.8 + 0.2 * eased : 0.64 + 0.36 * eased);
-  });
-  return <motion.div className="absolute inset-0 rounded-full" style={{ scale, background: color }} />;
+interface RingSpec {
+  /** size at rest, as a fraction of the aura box */
+  k: number;
+  /** how far it travels toward the screen edges on the exhale */
+  reach: number;
+  /** translucent body of the ring — stacked bodies darken toward the centre */
+  fill: string;
+  /** soft glowing rim that makes each ring readable (ref: rings with luminous edges) */
+  rim: string;
+  /** spring: lower stiffness = trails further behind the breath */
+  stiffness: number;
+  damping: number;
+  /** slow drift off-centre (px) and its period (s) */
+  drift: [number, number];
+  period: number;
 }
 
+const RING_COUNT = 5;
+const DRIFTS: [number, number][] = [[8, -6], [-7, 7], [6, 6], [-4, -5], [0, 0]];
+
+/**
+ * Five rings, outer → inner (as in the reference). Every ring is a translucent dark-blue body
+ * with a glowing rim; the bodies stack, so the aura deepens toward the companion. On the
+ * exhale each ring travels a different distance, so the gaps between them open wide; the
+ * inner core barely moves.
+ */
+function ringSpecs(p: (typeof PALETTES)[PaletteId]): RingSpec[] {
+  return Array.from({ length: RING_COUNT }, (_, i) => {
+    const t = i / (RING_COUNT - 1); // 0 outer → 1 inner
+    return {
+      k: 1.35 - 0.8 * t,
+      reach: 1.3 - 1.1 * t,
+      fill: t < 0.7 ? hexA(p.edge, 0.12) : hexA(p.core, 0.5 + 0.35 * (t - 0.7)),
+      rim: hexA(p.main, 0.36 - 0.16 * t),
+      stiffness: 20 + 90 * t * t,
+      damping: 10 + 10 * t,
+      drift: DRIFTS[i],
+      period: 9 + i * 1.5,
+    };
+  });
+}
+
+function Ring({
+  spec,
+  index,
+  level,
+  calm,
+  holding,
+}: {
+  spec: RingSpec;
+  index: number;
+  level: MotionValue<number>;
+  calm: boolean;
+  holding: boolean;
+}) {
+  // spread: 0 when the lungs are full (rings gathered around the companion), 1 when empty
+  // (rings out at the edges)
+  const target = useTransform(level, (l) => spec.k * (0.95 + (calm ? 0.25 : spec.reach) * (1 - l)));
+  const scale = useSpring(target, calm ? { stiffness: 200, damping: 30 } : { stiffness: spec.stiffness, damping: spec.damping });
+  const [dx, dy] = spec.drift;
+  const beat = holding && !calm;
+  // body → glowing rim → soft fade just outside it
+  const background = `radial-gradient(closest-side, ${spec.fill} 0%, ${spec.fill} 76%, ${spec.rim} 92%, transparent 100%)`;
+  return (
+    // slow drift off-centre (never restarts)
+    <motion.div
+      className="absolute inset-0"
+      animate={calm ? { x: 0, y: 0 } : { x: [0, dx, 0, -dx, 0], y: [0, dy, 0, -dy, 0] }}
+      transition={{
+        x: { duration: spec.period, repeat: Infinity, ease: "easeInOut" },
+        y: { duration: spec.period * 1.3, repeat: Infinity, ease: "easeInOut" },
+      }}
+    >
+      {/* soft, slow heartbeat on holds — outer rings beat a moment later, like a ripple */}
+      <motion.div
+        className="absolute inset-0"
+        animate={{ scale: beat ? [1, 1.025, 1.006, 1.016, 1] : 1 }}
+        transition={
+          beat
+            ? { duration: 2.2, times: [0, 0.18, 0.34, 0.5, 1], repeat: Infinity, ease: "easeInOut", delay: (RING_COUNT - 1 - index) * 0.08 }
+            : { duration: 0.5 }
+        }
+      >
+        <motion.div className="absolute inset-0 rounded-full" style={{ scale, background }} />
+      </motion.div>
+    </motion.div>
+  );
+}

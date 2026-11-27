@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={montserrat.variable}>
-      <body className="grain bg-ink font-sans text-text antialiased">
+      <body className="grain font-sans text-text antialiased">
         <AppShell>{children}</AppShell>
       </body>
     </html>

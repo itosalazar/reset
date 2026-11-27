@@ -10,7 +10,7 @@ import { Screen, Stage } from "@/components/ui/Layout";
 import { COMPLETION_LINES, EARLY_EXIT_LINES, pick } from "@/content/messages";
 import type { Experience } from "@/content/types";
 import { audio } from "@/lib/audio";
-import { PALETTES, type PaletteId } from "@/lib/pillars";
+import type { PaletteId } from "@/lib/pillars";
 import { useResetStore } from "@/lib/store";
 
 const ease = [0.4, 0, 0.2, 1] as const;
@@ -42,7 +42,7 @@ export function Completion({ exp, onDone, onAgain }: { exp: Experience; onDone: 
       <Stage palette={exp.pillar} />
 
       <div className="relative mt-4 grid size-72 place-items-center">
-        <RingDraw palette={exp.pillar} />
+        <RingDraw />
         <Companion state="celebrating" palette={exp.pillar} pose={exp.pillar === "moment" ? "goodbye" : exp.pillar} size={160} priority />
       </div>
 
@@ -126,17 +126,16 @@ export function Completion({ exp, onDone, onAgain }: { exp: Experience; onDone: 
   );
 }
 
-/** The thin two-tone RESET ring drawing itself closed (video pin5). */
-function RingDraw({ palette }: { palette: PaletteId }) {
-  const p = PALETTES[palette];
+/** The thin RESET ring drawing itself closed (video pin5), always in the light-blue UI tones. */
+function RingDraw() {
   const id = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90 overflow-visible" aria-hidden>
       <defs>
         <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={p.rim} />
-          <stop offset="0.6" stopColor="#ff4d8d" />
-          <stop offset="1" stopColor={p.light} />
+          <stop offset="0" stopColor="#2b62d9" />
+          <stop offset="0.55" stopColor="#3fb0ff" />
+          <stop offset="1" stopColor="#8fe3ff" />
         </linearGradient>
       </defs>
       <circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="0.6" />
@@ -148,7 +147,7 @@ function RingDraw({ palette }: { palette: PaletteId }) {
         stroke={`url(#${id}-g)`}
         strokeWidth="0.9"
         strokeLinecap="round"
-        style={{ filter: `drop-shadow(0 0 3px ${p.rim})` }}
+        style={{ filter: "drop-shadow(0 0 3px #3fb0ff)" }}
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
         transition={{ duration: 1.8, ease }}
@@ -171,7 +170,7 @@ export function EarlyExit({ pillar, onBack }: { pillar: PaletteId; onBack: () =>
       >
         {line}
       </motion.p>
-      <button type="button" onClick={onBack} className="label mt-8 py-3 hover:text-text">
+      <button type="button" onClick={onBack} className="label mt-8 py-3 text-text">
         Back
       </button>
       <Link href="/" className="sr-only">

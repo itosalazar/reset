@@ -8,9 +8,24 @@ import { PillarShape } from "@/components/brand/PillarShape";
 import { IconArrowLeft } from "./icons";
 import { IconButton } from "./Button";
 
-/** Fixed background light for a pillar — colour lives in glows, not in panels. */
-export function Stage({ palette = "home", strength = 1 }: { palette?: PaletteId; strength?: number }) {
+/** The "Stage glow" gradients for a palette (also laid over the Flow canvas). */
+export function stageGlow(palette: PaletteId): string {
   const p = PALETTES[palette];
+  return [
+    // top: 520 × 420 ellipse centred near the top of a 390 × 844 screen
+    `radial-gradient(70% 28% at 50% 16%, ${hexA(p.main, 0.3)}, ${hexA(p.main, 0.11)} 60%, transparent 100%)`,
+    // bottom: 700 × 460 ellipse rising from below the bottom edge
+    `radial-gradient(95% 32% at 50% 103%, ${hexA(p.edge, 0.45)}, ${hexA(p.edge, 0.15)} 60%, transparent 100%)`,
+    `radial-gradient(40% 30% at 100% 60%, ${hexA(p.edge2, 0.06)}, transparent 70%)`,
+  ].join(",");
+}
+
+/**
+ * Fixed background light for a pillar — colour lives in glows, not in panels.
+ * "Stage glow" from the Figma mocks: a wide light at the top and another rising from the
+ * bottom edge, so no screen sits on flat black.
+ */
+export function Stage({ palette = "home", strength = 1 }: { palette?: PaletteId; strength?: number }) {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-ink">
       <motion.div
@@ -19,13 +34,7 @@ export function Stage({ palette = "home", strength = 1 }: { palette?: PaletteId;
         initial={{ opacity: 0 }}
         animate={{ opacity: strength }}
         transition={{ duration: 1.4, ease: [0.4, 0, 0.2, 1] }}
-        style={{
-          background: [
-            `radial-gradient(55% 38% at 50% 26%, ${hexA(p.main, 0.16)}, transparent 72%)`,
-            `radial-gradient(90% 45% at 50% 112%, ${hexA(p.edge, 0.26)}, transparent 70%)`,
-            `radial-gradient(40% 30% at 100% 60%, ${hexA(p.edge2, 0.06)}, transparent 70%)`,
-          ].join(","),
-        }}
+        style={{ background: stageGlow(palette) }}
       />
     </div>
   );
@@ -97,12 +106,15 @@ export function Accordion({
   defaultOpen = false,
   className,
   right,
+  centered = false,
 }: {
   title: ReactNode;
   children: ReactNode;
   defaultOpen?: boolean;
   className?: string;
   right?: ReactNode;
+  /** centre the title (a spacer balances the chevron) */
+  centered?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
@@ -115,7 +127,8 @@ export function Accordion({
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
       >
-        <span className="label text-text/85">{title}</span>
+        {centered && <span aria-hidden className="w-[18px] shrink-0" />}
+        <span className={cn("label text-text/85", centered && "flex-1 text-center")}>{title}</span>
         <span className="flex items-center gap-3">
           {right}
           <motion.svg

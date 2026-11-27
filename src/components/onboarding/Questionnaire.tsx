@@ -128,7 +128,7 @@ export function Questionnaire({ onDone }: { onDone: (answers: Answers) => void }
             />
           ))}
         </div>
-        <button type="button" onClick={() => finish(true)} className="label px-2 py-3 hover:text-text">
+        <button type="button" onClick={() => finish(true)} className="label px-2 py-3 text-text">
           Skip all
         </button>
       </div>
@@ -179,7 +179,7 @@ export function Questionnaire({ onDone }: { onDone: (answers: Answers) => void }
           {step < QUESTIONS.length - 1 ? (selected.length ? "Next" : "Skip this one") : "Done"}
         </PillButton>
         {step > 0 && (
-          <button type="button" onClick={() => setStep(step - 1)} className="label py-2 hover:text-text">
+          <button type="button" onClick={() => setStep(step - 1)} className="label py-2 text-text">
             Back
           </button>
         )}

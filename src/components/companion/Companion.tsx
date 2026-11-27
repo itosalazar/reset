@@ -19,7 +19,8 @@ import { STATES, type CompanionState } from "./states";
 
 // collar under the chin (viewBox 800 × 1000)
 const COLLAR = { p0: [262, 672], p1: [394, 748], p2: [526, 672] } as const;
-const MARK = { x: 394, y: 198, size: 92 };
+// forehead mark sits just above the eyes
+const MARK = { x: 394, y: 296, size: 88 };
 const BEAD = 70;
 
 function bezier(t: number): [number, number] {
@@ -268,7 +269,7 @@ export function Companion({
               />
             ))}
 
-            <Face spec={spec} blink={blink} lookX={lookX} blushColor={p.rim} level={glow} />
+            <Face spec={spec} blink={blink} lookX={lookX} level={glow} />
 
             {/* forehead mark */}
             <AnimatePresence mode="popLayout" initial={false}>

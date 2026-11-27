@@ -30,8 +30,9 @@ export function SessionSetup({ exp, backHref, duration, onDuration, noHold, onNo
       <TopBar back={backHref} />
       <PillarHeader pillar={exp.pillar} title={exp.name} />
 
-      <section className="mt-1 flex flex-col items-center text-center">
-        <Companion state={isFlow ? "exploring" : "guiding"} palette={exp.pillar} size={150} priority />
+      {/* everything between the header and Begin is centred, the companion as big as fits */}
+      <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <Companion state={isFlow ? "exploring" : "guiding"} palette={exp.pillar} size={200} priority />
         <p className="-mt-1 max-w-sm text-[15px] leading-relaxed font-medium text-text/85 text-balance">“{exp.intro}”</p>
         {purpose && !isFlow && (
           <p className="mt-2 max-w-sm text-[12.5px] leading-relaxed text-dim">
@@ -39,33 +40,35 @@ export function SessionSetup({ exp, backHref, duration, onDuration, noHold, onNo
             {purpose}
           </p>
         )}
-      </section>
 
-      <section className="mt-4">
-        <RingDial
-          label="Session length"
-          values={exp.durations}
-          value={duration}
-          onChange={onDuration}
-          format={minutes}
-          unit="minutes"
-          tone={exp.pillar}
-        />
-      </section>
+        <div className="mt-4">
+          <RingDial
+            label="Session length"
+            values={exp.durations}
+            value={duration}
+            onChange={onDuration}
+            format={minutes}
+            unit="minutes"
+            tone={exp.pillar}
+            size={220}
+          />
+        </div>
 
-      <section className="mt-3 space-y-2">
-        {onNoHold && (
-          <div className="rounded-card border border-white/10 bg-white/[0.03] px-5">
-            <Toggle checked={noHold} onChange={onNoHold} label="No holds" description="Breathe in and out evenly instead." />
-          </div>
-        )}
-        {exp.engine === "breathing" && exp.safety && (
-          <p className="px-2 text-center text-[12px] leading-relaxed text-faint">{exp.safety}</p>
-        )}
-        {isFlow && <p className="px-2 text-center text-[13px] leading-relaxed text-dim">{exp.hint}</p>}
-      </section>
+        <div className="mt-3 w-full space-y-2">
+          {onNoHold && (
+            <div className="rounded-card border border-white/10 bg-white/[0.03] px-5 text-left">
+              <Toggle checked={noHold} onChange={onNoHold} label="No holds" description="Breathe in and out evenly instead." />
+            </div>
+          )}
+          {exp.engine === "breathing" && exp.safety && (
+            <p className="px-2 text-[12px] leading-relaxed text-faint text-balance">{exp.safety}</p>
+          )}
+          {isFlow && <p className="px-2 text-[13px] leading-relaxed text-dim text-balance">{exp.hint}</p>}
+        </div>
+      </div>
 
-      <div className="mt-auto pt-6">
+      {/* Begin stays reachable on short phones while the content above scrolls */}
+      <div className="sticky bottom-[max(env(safe-area-inset-bottom),16px)] z-10 mt-auto pt-6">
         <PillButton size="lg" tone={exp.pillar} icon={<IconArrowRight />} className="w-full" onClick={onStart}>
           Begin
         </PillButton>

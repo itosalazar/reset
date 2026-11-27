@@ -6,7 +6,7 @@ import { useCalmMotion } from "@/lib/device";
 import { LogoMark } from "./brand/LogoMark";
 
 /**
- * Brand reveal (video pin5): a glowing jelly orb morphs → dissolves into an aura →
+ * Brand reveal (video pin5), in the app's default light-blue tones: a glowing jelly orb morphs → dissolves into an aura →
  * "Reset the Moment." → a thin two-tone ring draws itself closed. ≤3.4 s, tap to skip.
  */
 
@@ -42,7 +42,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
         className="pointer-events-none absolute size-[130vmax]"
         style={{
           background:
-            "radial-gradient(circle, rgba(91,107,255,0.30) 0%, rgba(220,48,143,0.16) 30%, rgba(255,140,60,0.06) 48%, rgba(7,7,10,0) 66%)",
+            "radial-gradient(circle, rgba(143,227,255,0.26) 0%, rgba(63,176,255,0.16) 30%, rgba(43,98,217,0.07) 48%, rgba(7,7,10,0) 66%)",
         }}
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: stage >= 1 ? 1 : 0, scale: stage >= 1 ? 1 : 0.6 }}
@@ -54,8 +54,8 @@ export function Splash({ onDone }: { onDone: () => void }) {
         className="pointer-events-none absolute size-36"
         style={{
           background:
-            "radial-gradient(circle at 42% 36%, #ffffff 0%, #e8e2ff 14%, #8f7dff 40%, #4b2fe6 70%, #23107a 100%)",
-          boxShadow: "0 0 70px 14px rgba(91,107,255,0.45), inset 0 0 18px 2px rgba(255,77,141,0.65)",
+            "radial-gradient(circle at 42% 36%, #ffffff 0%, #dff7ff 14%, #8fe3ff 40%, #3fb0ff 70%, #2b62d9 100%)",
+          boxShadow: "0 0 70px 14px rgba(63,176,255,0.45), inset 0 0 18px 2px rgba(143,227,255,0.7)",
         }}
         initial={{ opacity: 0, scale: 0.3, borderRadius: R(50, 50, 50, 50, 50, 50, 50, 50) }}
         animate={
@@ -80,9 +80,9 @@ export function Splash({ onDone }: { onDone: () => void }) {
       <svg viewBox="0 0 200 200" className="pointer-events-none absolute size-[min(72vw,300px)] -rotate-90 overflow-visible">
         <defs>
           <linearGradient id="splash-ring" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#5b6bff" />
-            <stop offset="0.55" stopColor="#ff4d8d" />
-            <stop offset="1" stopColor="#ffb45c" />
+            <stop offset="0" stopColor="#2b62d9" />
+            <stop offset="0.55" stopColor="#3fb0ff" />
+            <stop offset="1" stopColor="#8fe3ff" />
           </linearGradient>
         </defs>
         <motion.circle
@@ -93,7 +93,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
           stroke="url(#splash-ring)"
           strokeWidth="1.4"
           strokeLinecap="round"
-          style={{ filter: "drop-shadow(0 0 6px rgba(255,77,141,0.7))" }}
+          style={{ filter: "drop-shadow(0 0 6px rgba(143,227,255,0.75))" }}
           initial={{ pathLength: 0, opacity: 0 }}
           animate={{ pathLength: stage >= 2 ? 1 : 0, opacity: stage >= 2 ? 1 : 0 }}
           transition={{ duration: calm ? 0.2 : 1.1, ease: [0.4, 0, 0.2, 1] }}
