@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────
+   RESET design tokens — "Aura + Instrument"
+   See RESET_BRIEF_v2.md §09
+   ─────────────────────────────────────────────── */
+@theme {
+  /* base */
+  --color-ink: #07070a;
+  --color-surface: #121216;
+  --color-line: rgb(255 255 255 / 0.14);
+  --color-text: #f2f2ee;
+  --color-dim: rgb(242 242 238 / 0.58);
+  --color-faint: rgb(242 242 238 / 0.34);
+  --color-accent: #8fe3ff;
+
+  /* pillar auras (edge → edge2, core) */
+  --color-moment: #457bf1;
+  --color-moment-2: #3fd0ff;
+  --color-moment-core: #04060e;
+  --color-reset: #ff9a3c;
+  --color-reset-2: #ffc86b;
+  --color-reset-core: #160902;
+  --color-flow: #dc308f;
+  --color-flow-2: #d0a8c9;
+  --color-flow-3: #7b5cff;
+  --color-flow-core: #0e0410;
+  --color-space: #2fd27a;
+  --color-space-2: #9cff7a;
+  --color-space-core: #03100a;
+
+  /* type */
+  /* one family for the whole app */
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+
+  /* shape */
+  --radius-card: 32px;
+  --radius-tile: 28px;
+
+  /* motion */
+  --ease-calm: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-ink);
+    color: var(--color-text);
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: rgb(143 227 255 / 0.35);
+  }
+
+  /* No orphan words: headings balance their lines, running text avoids a lone last word */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  blockquote,
+  label {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+/* Small uppercase instrument label (ref_ui1/2, video pin3) */
+@utility label {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+/* Big bold numerals (ref_ui12): solid on top, fading toward the bottom */
+@utility numeral {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  background: linear-gradient(180deg, #ffffff 35%, rgb(255 255 255 / 0.45) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Film grain so gradients feel physical and don't band */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: overlay; /* texture on gradients without lifting the blacks */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@keyframes reset-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: reset-spin 14s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-slow {
+    animation-duration: 60s;
+  }
+}

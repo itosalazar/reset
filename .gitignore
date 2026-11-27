@@ -1,0 +1,20 @@
+# dependencies & build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# macOS / FAT32 metadata
+.DS_Store
+._*
+
+# local env
+.env*.local
+
+# design references stay local (described in RESET_BRIEF_v2.md §09)
+references/
+
+# local tooling
+.claude/
