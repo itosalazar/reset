@@ -92,14 +92,14 @@
   color: var(--color-dim);
 }
 
-/* Big bold numerals (ref_ui12): solid on top, fading toward the bottom */
+/* Big thin numerals (Figma "Display / Numeral"): white on top, fading to grey at the bottom */
 @utility numeral {
   font-family: var(--font-sans);
-  font-weight: 800;
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   line-height: 0.9;
-  background: linear-gradient(180deg, #ffffff 35%, rgb(255 255 255 / 0.45) 100%);
+  background: linear-gradient(180deg, #ffffff 30%, rgb(255 255 255 / 0.5) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

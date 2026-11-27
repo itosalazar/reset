@@ -39,23 +39,39 @@ function Ring({ tone, fraction, stroke = 16 }: { tone: PaletteId; fraction: Moti
   return (
     <>
       <defs>
-        <linearGradient id={`${id}-fill`} x1="0" y1="1" x2="1" y2="0">
+        {/* fill: deep rim colour at the start, bright main colour toward the knob */}
+        <linearGradient id={`${id}-fill`} x1="0" y1="1" x2="0.7" y2="0">
           <stop offset="0" stopColor={p.rim} />
-          <stop offset="0.6" stopColor={p.main} />
-          <stop offset="1" stopColor={p.light} />
+          <stop offset="1" stopColor={p.main} />
         </linearGradient>
+        {/* knob: a glass orb — white-hot core, pillar colour, deeper rim */}
+        <radialGradient id={`${id}-knob`} cx="0.48" cy="0.46" r="0.56">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.2" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="0.46" stopColor={p.main} />
+          <stop offset="0.82" stopColor={p.rim} />
+          <stop offset="1" stopColor={p.rim} />
+        </radialGradient>
       </defs>
-      <path d={arcPath(START, START + SWEEP)} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={stroke} strokeLinecap="round" />
+      <path d={arcPath(START, START + SWEEP)} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={stroke} strokeLinecap="round" />
       <motion.path
         d={fillD}
         fill="none"
         stroke={`url(#${id}-fill)`}
         strokeWidth={stroke}
         strokeLinecap="round"
-        style={{ filter: `drop-shadow(0 0 8px ${p.main}66)` }}
+        style={{ filter: `drop-shadow(0 0 8px ${p.main}55)` }}
       />
-      <motion.circle cx={kx} cy={ky} r={stroke * 1.15} fill={p.rim} stroke="#ffffff" strokeWidth={3.5} />
-      <motion.circle cx={kx} cy={ky} r={3.6} fill="#ffffff" />
+      <motion.circle
+        cx={kx}
+        cy={ky}
+        r={stroke * 1.25}
+        fill={`url(#${id}-knob)`}
+        stroke="#ffffff"
+        strokeOpacity={0.55}
+        strokeWidth={2.5}
+        style={{ filter: `drop-shadow(0 0 10px ${p.main}) drop-shadow(0 0 4px ${p.main}aa)` }}
+      />
     </>
   );
 }

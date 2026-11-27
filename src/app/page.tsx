@@ -43,7 +43,7 @@ export default function Home() {
       </header>
 
       <section className="flex flex-col items-center pb-5 text-center">
-        <Companion state="idle" palette="home" size={190} priority />
+        <Companion state="idle" palette="home" pose="hello" size={190} priority />
         <motion.p
           className="-mt-1 text-[24px] font-semibold tracking-[-0.02em]"
           initial={{ opacity: 0 }}

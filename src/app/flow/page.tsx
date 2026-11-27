@@ -16,7 +16,7 @@ export default function FlowPage() {
       <PillarHeader pillar="flow" title="Flow" kicker="Redirect your attention" />
 
       <section className="mt-6 mb-6 flex flex-col items-center text-center">
-        <Companion state="exploring" palette="flow" size={170} priority />
+        <Companion state="exploring" palette="flow" pose="flow" size={170} priority />
         <h2 className="mt-5 max-w-[17rem] text-[22px] leading-snug font-semibold tracking-[-0.02em]">
           Give your mind somewhere else to go.
         </h2>

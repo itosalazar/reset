@@ -53,7 +53,7 @@ export default function SpacePage() {
       <PillarHeader pillar="space" title="My Space" kicker="Personalize" />
 
       <section className="flex flex-col items-center text-center">
-        <Companion state="encouraging" palette="space" size={190} priority />
+        <Companion state="encouraging" palette="space" pose="space" size={190} priority />
       </section>
 
       {/* ── Why I'm here: the heart of My Space ───────────── */}

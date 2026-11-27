@@ -11,7 +11,7 @@ export default function ResetPillarPage() {
       <TopBar back="/" />
       <PillarHeader pillar="reset" title="Reset" kicker="Reconnect · coming soon" />
       <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <Companion state="resting" palette="reset" size={250} priority />
+        <Companion state="resting" palette="reset" pose="reset" size={250} priority />
         <h2 className="mt-2 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-balance">
           Guided reflection, relaxation and focus are on their way.
         </h2>

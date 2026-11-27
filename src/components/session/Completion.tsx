@@ -43,7 +43,7 @@ export function Completion({ exp, onDone, onAgain }: { exp: Experience; onDone: 
 
       <div className="relative mt-4 grid size-72 place-items-center">
         <RingDraw palette={exp.pillar} />
-        <Companion state="celebrating" palette={exp.pillar} size={160} priority />
+        <Companion state="celebrating" palette={exp.pillar} pose={exp.pillar === "moment" ? "goodbye" : exp.pillar} size={160} priority />
       </div>
 
       <motion.p

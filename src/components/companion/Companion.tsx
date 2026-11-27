@@ -6,7 +6,8 @@ import { RING_ARROW, RING_PATH } from "@/components/brand/LogoMark";
 import { audio } from "@/lib/audio";
 import { useCalmMotion, vibrate } from "@/lib/device";
 import { PALETTES, SHAPE_ORDER, hexA, type PaletteId, type ShapeId } from "@/lib/pillars";
-import { Face, HEAD } from "./Face";
+import { Face } from "./Face";
+import { headFor, headTransform, renderPath, type PoseId } from "./poses";
 import { STATES, type CompanionState } from "./states";
 
 /**
@@ -16,18 +17,9 @@ import { STATES, type CompanionState } from "./states";
  * gummy pillar shapes. Glow, halo, floor light and breathing are animated around the render.
  */
 
-/** Pre-sized renders (360 / 720 px wide) — served as-is, no runtime image optimisation. */
-const RENDER: Record<PaletteId, string> = {
-  home: "/companion/moment",
-  moment: "/companion/moment",
-  reset: "/companion/reset",
-  flow: "/companion/flow",
-  space: "/companion/space",
-};
-
 // collar under the chin (viewBox 800 × 1000)
 const COLLAR = { p0: [262, 672], p1: [394, 748], p2: [526, 672] } as const;
-const MARK = { x: HEAD.cx, y: 198, size: 92 };
+const MARK = { x: 394, y: 198, size: 92 };
 const BEAD = 70;
 
 function bezier(t: number): [number, number] {
@@ -56,6 +48,8 @@ function ForeheadMark({ kind }: { kind: MarkKind }) {
 interface CompanionProps {
   state?: CompanionState;
   palette?: PaletteId;
+  /** a body-only pose render (hello, pillar poses, goodbye); omit for the seated base render */
+  pose?: PoseId;
   /** rendered width in px (height is 1.25×) */
   size?: number;
   /** external glow/breath level 0..1; if omitted the companion pulses on its own */
@@ -71,6 +65,7 @@ interface CompanionProps {
 export function Companion({
   state = "idle",
   palette = "home",
+  pose,
   size = 160,
   level,
   appear = false,
@@ -82,6 +77,8 @@ export function Companion({
   const p = PALETTES[palette];
   const spec = STATES[state];
   const calm = useCalmMotion();
+  const head = headFor(pose);
+  const render = renderPath(palette, pose);
 
   // ── glow ───────────────────────────────────────────────
   const internal = useMotionValue(spec.glow[0]);
@@ -204,10 +201,10 @@ export function Companion({
         aria-hidden
         className="absolute rounded-full"
         style={{
-          left: "4%",
-          top: "-4%",
-          width: "92%",
-          height: "76%",
+          left: `${((head.cx - head.r * 1.16) / 800) * 100}%`,
+          top: `${((head.cy - head.r * 1.2) / 1000) * 100}%`,
+          width: `${((head.r * 2.32) / 800) * 100}%`,
+          height: `${((head.r * 2.4) / 1000) * 100}%`,
           background: `radial-gradient(closest-side, ${hexA(p.main, 0.75)}, ${hexA(p.main, 0.25)} 55%, ${hexA(p.main, 0)})`,
           filter: "blur(18px)",
           opacity: haloOpacity,
@@ -223,8 +220,8 @@ export function Companion({
         <motion.div className="absolute inset-0" style={{ scale: bodyScale, originX: 0.5, originY: 1, filter: brightness }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`${RENDER[palette]}-360.png`}
-            srcSet={`${RENDER[palette]}-360.png 360w, ${RENDER[palette]}-720.png 720w`}
+            src={`${render}-360.png`}
+            srcSet={`${render}-360.png 360w, ${render}-720.png 720w`}
             sizes={`${Math.round(size)}px`}
             alt=""
             draggable={false}
@@ -238,16 +235,18 @@ export function Companion({
             aria-hidden
             className="absolute rounded-full mix-blend-screen"
             style={{
-              left: `${((HEAD.cx - HEAD.r * 0.7) / 800) * 100}%`,
-              top: `${((HEAD.cy - HEAD.r * 0.75) / 1000) * 100}%`,
-              width: `${((HEAD.r * 1.4) / 800) * 100}%`,
-              height: `${((HEAD.r * 1.4) / 1000) * 100}%`,
+              left: `${((head.cx - head.r * 0.7) / 800) * 100}%`,
+              top: `${((head.cy - head.r * 0.75) / 1000) * 100}%`,
+              width: `${((head.r * 1.4) / 800) * 100}%`,
+              height: `${((head.r * 1.4) / 1000) * 100}%`,
               background: "radial-gradient(closest-side, rgba(255,255,255,0.75), rgba(255,255,255,0))",
               opacity: coreOpacity,
             }}
           />
 
           <svg viewBox="0 0 800 1000" className="absolute inset-0 h-full w-full overflow-visible">
+            {/* face, collar and mark are drawn for the base head, then carried onto the pose's head */}
+            <g transform={headTransform(pose)}>
             {/* collar of gummy pillar shapes */}
             <path
               d={`M${COLLAR.p0[0]} ${COLLAR.p0[1]} Q${COLLAR.p1[0]} ${COLLAR.p1[1]} ${COLLAR.p2[0]} ${COLLAR.p2[1]}`}
@@ -298,6 +297,7 @@ export function Companion({
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && cycleMark(e)}
               />
             )}
+            </g>
 
             {spec.particles &&
               !calm &&

@@ -16,7 +16,7 @@ export default function MomentPage() {
       <PillarHeader pillar="moment" title="Moment" kicker="Interrupt the impulse" />
 
       <section className="mt-6 mb-6 flex flex-col items-center text-center">
-        <Companion state="guiding" palette="moment" size={170} priority />
+        <Companion state="guiding" palette="moment" pose="moment" size={170} priority />
         <h2 className="mt-5 max-w-[17rem] text-[22px] leading-snug font-semibold tracking-[-0.02em]">What would help right now?</h2>
       </section>
 

@@ -73,7 +73,7 @@ export default function Onboarding() {
 
       <div className="flex flex-1 flex-col items-center">
         <div className="pt-2">
-          <Companion state={companion} palette="home" size={step.phase === "ask" ? 130 : 210} appear priority />
+          <Companion state={companion} palette="home" pose="hello" size={step.phase === "ask" ? 130 : 210} appear priority />
         </div>
 
         <AnimatePresence mode="wait">
