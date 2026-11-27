@@ -1,6 +1,6 @@
 # RESET — Reset the Moment.
 
-**Live:** https://reset-dun-ten.vercel.app
+**Live:** https://reset-moment.vercel.app
 
 A character-led wellness PWA: a small luminous companion that helps you put a pause between an impulse and an action.
 Product and design brief: [`RESET_BRIEF_v2.md`](RESET_BRIEF_v2.md). (The visual reference board is kept locally, outside the repo.)
