@@ -1,5 +1,7 @@
 # RESET — Reset the Moment.
 
+**Live:** https://reset-dun-ten.vercel.app
+
 A character-led wellness PWA: a small luminous companion that helps you put a pause between an impulse and an action.
 Product and design brief: [`RESET_BRIEF_v2.md`](RESET_BRIEF_v2.md). (The visual reference board is kept locally, outside the repo.)
 
@@ -7,7 +9,7 @@ Product and design brief: [`RESET_BRIEF_v2.md`](RESET_BRIEF_v2.md). (The visual 
 
 ## Run it
 
-Requires Node 20.9+ (installed at `~/.local/node` on this Mac).
+Requires Node 20.9+.
 
 ```bash
 npm install
@@ -25,10 +27,10 @@ This folder lives on a FAT32 drive, which can't hold symlinks, so `.npmrc` sets 
 ## Brand
 
 - **Font:** Montserrat everywhere (big numbers use the `numeral` utility).
-- **Mark:** the "S" of RESET drawn as a reset arrow, blue to white in a glass bubble — `components/brand/LogoMark.tsx`; app icons are generated from it.
+- **Mark:** a white circular reset arrow on a blue gradient tile with the companion's glowing face in the centre — `components/brand/LogoMark.tsx`; the app icons are generated from it.
 - **Companion & shapes:** soft 3D renders made with Higgsfield (GPT Image 2.6) from `character_ref_03/04` and `ref_ui16` — `public/companion/*-360.png|-720.png` (one per pillar colour) and `public/shapes/*.png`. The face, mouth, forehead mark and collar are a live SVG layer on top (`components/companion/`).
 - **Pillars:** Moment ▲ blue · Reset ■ amber · Flow ● violet/magenta · My Space ♥ green — `components/brand/PillarShape.tsx`, `lib/pillars.ts`.
-- **Accent:** lime `#E7FE55` for markers and the "I need a moment" button.
+- **Accent:** light blue `#8FE3FF` (from the Begin button) for toggles, focus rings and progress markers.
 
 Created by [Ito Salazar](https://www.itosalazar.com).
 
